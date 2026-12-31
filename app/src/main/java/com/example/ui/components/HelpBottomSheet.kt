@@ -46,7 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.AppLanguage
 import com.example.data.LocalAgriHawkStrings
-import com.example.ui.theme.Emerald200
 import com.example.ui.theme.Emerald50
 import com.example.ui.theme.Emerald600
 import com.example.ui.theme.Emerald700
@@ -55,7 +54,6 @@ import com.example.ui.theme.Slate200
 import com.example.ui.theme.Slate50
 import com.example.ui.theme.Slate500
 import com.example.ui.theme.Slate600
-import com.example.ui.theme.Slate700
 import com.example.ui.theme.Slate900
 
 @OptIn(ExperimentalMaterial3Api::class)

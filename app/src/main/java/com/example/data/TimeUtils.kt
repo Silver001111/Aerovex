@@ -41,14 +41,46 @@ object TimeUtils {
 
     fun nowHmsIst(): String = hmsFormat().format(Date())
 
-    fun todayDisplayIst(strings: AgriHawkStrings? = null): String {
-        val cal = nowIstCalendar()
+    private fun formatDisplayDate(cal: Calendar, strings: AgriHawkStrings? = null): String {
         if (strings == null) return displayDateFormat().format(cal.time)
         val weekday = strings.weekdayShortSunFirst[cal.get(Calendar.DAY_OF_WEEK) - 1]
         val day = String.format(Locale.US, "%02d", cal.get(Calendar.DAY_OF_MONTH))
         val month = strings.monthShortNames[cal.get(Calendar.MONTH)]
         return "$weekday, $day $month"
     }
+
+    data class IstSnapshot(
+        val dateIso: String,
+        val timeHm: String,
+        val timeHms: String,
+        val displayDate: String,
+        val maxDateIso: String,
+    )
+
+    /**
+     * Captures a single IST instant so date/time fields never straddle midnight.
+     */
+    fun nowIstSnapshot(strings: AgriHawkStrings? = null): IstSnapshot {
+        val cal = nowIstCalendar()
+        val nowDate = cal.time
+        val maxCal = (cal.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            add(Calendar.MONTH, 2)
+        }
+        return IstSnapshot(
+            dateIso = isoFormat().format(nowDate),
+            timeHm = hmFormat().format(nowDate),
+            timeHms = hmsFormat().format(nowDate),
+            displayDate = formatDisplayDate(cal, strings),
+            maxDateIso = isoFormat().format(maxCal.time),
+        )
+    }
+
+    fun todayDisplayIst(strings: AgriHawkStrings? = null): String =
+        formatDisplayDate(nowIstCalendar(), strings)
 
     /**
      * Exact +2 calendar months from today in IST (inclusive selectable upper bound).
@@ -137,14 +169,25 @@ object TimeUtils {
     }
 
     /**
-     * Computes remaining time string before a checked task auto-clears after 24 hours.
+     * Returns true while the user is typing a valid prefix of a 24-hour HH:MM time
+     * (e.g. "", "0", "08", "08:", "08:3") or a complete valid time ("08:30"),
+     * so valid partial inputs do not flash an error state.
      */
-    fun formatRemainingAutoClear(checkedAtMillis: Long, nowMillis: Long = System.currentTimeMillis()): String {
-        val remaining = (checkedAtMillis + AUTO_CLEAR_MS - nowMillis).coerceAtLeast(0L)
-        val totalMinutes = remaining / 60_000L
-        val hours = totalMinutes / 60L
-        val mins = totalMinutes % 60L
-        return if (hours > 0) "${hours}h ${mins}m left" else "${mins}m left"
+    fun isPartialOrValidTimeHm(value: String): Boolean {
+        val trimmed = value.trim()
+        if (trimmed.isEmpty()) return true
+        val digits = trimmed.filter { it.isDigit() }
+        if (digits.length > 4) return false
+        return when (digits.length) {
+            1 -> digits[0] in '0'..'2'
+            2 -> (digits.toIntOrNull() ?: 99) in 0..23
+            3 -> {
+                val hour = digits.substring(0, 2).toIntOrNull() ?: return false
+                hour in 0..23 && digits[2] in '0'..'5'
+            }
+            4 -> isValidTimeHm("${digits.substring(0, 2)}:${digits.substring(2)}")
+            else -> false
+        }
     }
 
     data class CalendarDayCell(

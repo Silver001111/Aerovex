@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,15 +51,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.AgriHawkI18n
 import com.example.data.AgriHawkUiState
@@ -228,11 +225,6 @@ private fun DroneStatusBentoCard(
     liveTimeHms: String,
 ) {
     val s = LocalAgriHawkStrings.current
-    val previewPainter = if (LocalInspectionMode.current) {
-        painterResource(R.drawable.img_field_hero_1798703492889)
-    } else {
-        null
-    }
 
     Surface(
         shape = RoundedCornerShape(22.dp),
@@ -245,15 +237,11 @@ private fun DroneStatusBentoCard(
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             // Subtle top-down aerial crop field texture
-            AsyncImage(
-                model = R.drawable.img_field_hero_1798703492889,
+            Image(
+                painter = painterResource(R.drawable.img_field_hero_1798703492889),
                 contentDescription = s.cdFieldHero,
-                placeholder = previewPainter,
-                error = previewPainter,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .matchParentSize()
-                    .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true),
+                modifier = Modifier.matchParentSize(),
             )
             // Deep slate-emerald gradient scrim for crisp legibility
             Box(
@@ -336,7 +324,7 @@ private fun DroneStatusBentoCard(
                     }
                     Icon(
                         imageVector = Icons.Outlined.BatteryChargingFull,
-                        contentDescription = "Battery ${telemetry.batteryPercent}%",
+                        contentDescription = s.cdBatteryLevel(telemetry.batteryPercent),
                         tint = Emerald400,
                         modifier = Modifier.size(34.dp),
                     )

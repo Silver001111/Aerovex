@@ -28,16 +28,17 @@ class AgriHawkViewModel(application: Application) : AndroidViewModel(application
 
     private val initialLang = storage.loadLanguage()
     private val initialStrings = AgriHawkI18n.stringsFor(initialLang)
+    private val initialSnapshot = TimeUtils.nowIstSnapshot(initialStrings)
 
     private val _uiState = MutableStateFlow(
         AgriHawkUiState(
             isLoading = true,
             language = initialLang,
-            liveDateLabel = TimeUtils.todayDisplayIst(initialStrings),
-            liveTimeHm = TimeUtils.nowHmIst(),
-            liveTimeHms = TimeUtils.nowHmsIst(),
-            todayIso = TimeUtils.todayIso(),
-            maxDateIso = TimeUtils.maxSelectableIso(),
+            liveDateLabel = initialSnapshot.displayDate,
+            liveTimeHm = initialSnapshot.timeHm,
+            liveTimeHms = initialSnapshot.timeHms,
+            todayIso = initialSnapshot.dateIso,
+            maxDateIso = initialSnapshot.maxDateIso,
             zones = storage.defaultZones(),
         ),
     )
@@ -82,14 +83,14 @@ class AgriHawkViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             while (true) {
                 delay(1000L)
-                val s = currentStrings()
+                val snapshot = TimeUtils.nowIstSnapshot(currentStrings())
                 _uiState.update { state ->
                     state.copy(
-                        liveDateLabel = TimeUtils.todayDisplayIst(s),
-                        liveTimeHm = TimeUtils.nowHmIst(),
-                        liveTimeHms = TimeUtils.nowHmsIst(),
-                        todayIso = TimeUtils.todayIso(),
-                        maxDateIso = TimeUtils.maxSelectableIso(),
+                        liveDateLabel = snapshot.displayDate,
+                        liveTimeHm = snapshot.timeHm,
+                        liveTimeHms = snapshot.timeHms,
+                        todayIso = snapshot.dateIso,
+                        maxDateIso = snapshot.maxDateIso,
                     )
                 }
             }
@@ -316,8 +317,9 @@ class AgriHawkViewModel(application: Application) : AndroidViewModel(application
         val state = _uiState.value
         val s = currentStrings()
         val activeZone = state.zones.firstOrNull { it.id == state.selectedZoneId } ?: state.zones.first()
-        val nowTime = TimeUtils.nowHmIst()
-        val nowDate = TimeUtils.todayIso()
+        val snapshot = TimeUtils.nowIstSnapshot(s)
+        val nowTime = snapshot.timeHm
+        val nowDate = snapshot.dateIso
         val entry = ScanLogEntry(
             id = "scan_${System.currentTimeMillis()}",
             dateIso = nowDate,

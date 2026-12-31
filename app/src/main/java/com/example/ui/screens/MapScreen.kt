@@ -52,7 +52,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -77,7 +76,6 @@ import com.example.ui.theme.Rose600
 import com.example.ui.theme.Rose700
 import com.example.ui.theme.Sky200
 import com.example.ui.theme.Sky600
-import com.example.ui.theme.Slate100
 import com.example.ui.theme.Slate200
 import com.example.ui.theme.Slate400
 import com.example.ui.theme.Slate50
@@ -368,7 +366,7 @@ private fun InteractiveParcelMapCard(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Navigation,
-                            contentDescription = "North indicator",
+                            contentDescription = LocalAgriHawkStrings.current.cdNorthIndicator,
                             tint = Slate900,
                             modifier = Modifier.size(14.dp),
                         )

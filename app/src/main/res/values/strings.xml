@@ -1,19 +1,3 @@
 <resources>
     <string name="app_name">AgriHawk</string>
-    <string name="tab_overview">Overview</string>
-    <string name="tab_map">Map</string>
-    <string name="tab_log">Log</string>
-    <string name="location_subtitle">Ahmedabad, GJ • IST</string>
-    <string name="cd_open_calendar">Open flight window calendar</string>
-    <string name="cd_open_help">Open help guide</string>
-    <string name="cd_dismiss_toast">Dismiss notification</string>
-    <string name="cd_field_hero">Aerial view of irrigated agricultural crop plots in Ahmedabad</string>
-    <string name="cd_close_sheet">Close sheet</string>
-    <string name="cd_prev_month">Previous month</string>
-    <string name="cd_next_month">Next month</string>
-    <string name="invalid_date_toast">Invalid date</string>
-    <string name="copy_gps">Copy GPS Coordinates</string>
-    <string name="log_quick_scan">Log Quick Scan</string>
-    <string name="export_json_report">Export JSON Report</string>
-    <string name="set_flight">Set Flight</string>
 </resources>
