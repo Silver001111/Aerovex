@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Arms -->
+    <path
+        android:pathData="M34,34 L74,74 M74,34 L34,74"
+        android:strokeWidth="4.5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Rotor rings -->
+    <path
+        android:pathData="M34,26 A8,8 0 1,1 33.99,26 Z"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M74,26 A8,8 0 1,1 73.99,26 Z"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M34,66 A8,8 0 1,1 33.99,66 Z"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M74,66 A8,8 0 1,1 73.99,66 Z"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+    <!-- Body -->
+    <path
+        android:pathData="M48,40 L60,40 A4,4 0 0,1 64,44 L64,64 A4,4 0 0,1 60,68 L48,68 A4,4 0 0,1 44,64 L44,44 A4,4 0 0,1 48,40 Z"
+        android:fillColor="#FFFFFFFF" />
+    <!-- Camera lens cutout -->
+    <path
+        android:pathData="M54,48 A6,6 0 1,1 53.99,48 Z"
+        android:fillColor="#FF000000" />
+    <path
+        android:pathData="M54,50 A4,4 0 1,1 53.99,50 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>
+

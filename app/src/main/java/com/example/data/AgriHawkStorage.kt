@@ -1,6 +1,7 @@
 package com.example.data
 
 import android.content.Context
+import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -15,7 +16,7 @@ class AgriHawkStorage(context: Context) {
         AppLanguage.fromCode(prefs.getString(KEY_LANGUAGE, AppLanguage.EN.code))
 
     fun saveLanguage(language: AppLanguage) {
-        prefs.edit().putString(KEY_LANGUAGE, language.code).apply()
+        prefs.edit { putString(KEY_LANGUAGE, language.code) }
     }
 
     fun loadFlightWindow(): FlightWindow {
@@ -41,7 +42,7 @@ class AgriHawkStorage(context: Context) {
             put("timeHm", window.timeHm)
             put("updatedAtMillis", window.updatedAtMillis)
         }
-        prefs.edit().putString(KEY_FLIGHT_WINDOW, obj.toString()).apply()
+        prefs.edit { putString(KEY_FLIGHT_WINDOW, obj.toString()) }
     }
 
     fun loadChecklist(): List<ChecklistItem> {
@@ -91,7 +92,7 @@ class AgriHawkStorage(context: Context) {
                 },
             )
         }
-        prefs.edit().putString(KEY_CHECKLIST, arr.toString()).apply()
+        prefs.edit { putString(KEY_CHECKLIST, arr.toString()) }
     }
 
     fun loadScanLogs(): List<ScanLogEntry> {
@@ -140,28 +141,30 @@ class AgriHawkStorage(context: Context) {
                 },
             )
         }
-        prefs.edit().putString(KEY_SCAN_LOGS, arr.toString()).apply()
+        prefs.edit { putString(KEY_SCAN_LOGS, arr.toString()) }
     }
 
     fun loadSelectedZoneId(): String =
         prefs.getString(KEY_SELECTED_ZONE, "zone_a") ?: "zone_a"
 
     fun saveSelectedZoneId(zoneId: String) {
-        prefs.edit().putString(KEY_SELECTED_ZONE, zoneId).apply()
+        prefs.edit { putString(KEY_SELECTED_ZONE, zoneId) }
     }
 
     fun buildExportJson(state: AgriHawkUiState): String {
+        val lang = state.language
+        val snapshot = TimeUtils.nowIstSnapshot()
         val root = JSONObject().apply {
             put("app", "AgriHawk")
-            put("language", state.language.code)
+            put("language", lang.code)
             put("location", "Ahmedabad, Gujarat (IST)")
-            put("exportedAtIst", "${TimeUtils.todayIso()} ${TimeUtils.nowHmsIst()} IST")
+            put("exportedAtIst", "${snapshot.dateIso} ${snapshot.timeHms} IST")
             put("telemetry", JSONObject().apply {
                 put("droneId", state.telemetry.droneId)
                 put("batteryPercent", state.telemetry.batteryPercent)
                 put("signalDbm", state.telemetry.signalDbm)
                 put("gpsSatellites", state.telemetry.gpsSatellites)
-                put("status", state.telemetry.statusLabel)
+                put("status", AgriHawkI18n.stringsFor(lang).statusStandbyReady)
             })
             state.flightWindow?.let { fw ->
                 put("nextFlightWindow", JSONObject().apply {
@@ -173,14 +176,14 @@ class AgriHawkStorage(context: Context) {
                 state.zones.forEach { z ->
                     put(JSONObject().apply {
                         put("id", z.id)
-                        put("title", z.title)
-                        put("cropType", z.cropType)
+                        put("title", AgriHawkI18n.localizedZoneTitle(z.id, z.title, lang))
+                        put("cropType", AgriHawkI18n.localizedCropType(z.cropType, lang))
                         put("areaHectares", z.areaHectares)
                         put("gps", z.coordinatesFormatted)
                         put("moisturePercent", z.moisturePercent)
                         put("ndviScore", z.ndviScore)
-                        put("status", z.statusLabel)
-                        put("anomalyNote", z.anomalyNote)
+                        put("status", AgriHawkI18n.localizedZoneStatus(z.severity, lang))
+                        put("anomalyNote", AgriHawkI18n.localizedAnomalyNote(z.id, z.anomalyNote, lang))
                     })
                 }
             })
@@ -189,8 +192,8 @@ class AgriHawkStorage(context: Context) {
                     put(JSONObject().apply {
                         put("id", c.id)
                         put("source", "DRONE")
-                        put("title", c.title)
-                        put("zone", c.zoneLabel)
+                        put("title", AgriHawkI18n.localizedChecklistTitle(c.id, c.title, lang))
+                        put("zone", AgriHawkI18n.localizedZoneTitle(c.zoneId, c.zoneLabel, lang))
                         put("detectedTimeIst", "${c.timeHm} IST")
                         put("status", if (c.isDone) "DONE" else "CHECK")
                     })
@@ -202,9 +205,9 @@ class AgriHawkStorage(context: Context) {
                         put("id", l.id)
                         put("date", l.dateIso)
                         put("timeIst", "${l.timeHm} IST")
-                        put("zone", l.zoneLabel)
-                        put("sweepType", l.sweepType)
-                        put("summary", l.summary)
+                        put("zone", AgriHawkI18n.localizedZoneTitle(l.zoneId, l.zoneLabel, lang))
+                        put("sweepType", AgriHawkI18n.localizedSweepType(l.sweepType, lang))
+                        put("summary", AgriHawkI18n.localizedScanSummary(l, lang))
                         put("severity", l.severity)
                         put("batteryUsedPercent", l.batteryUsedPercent)
                     })

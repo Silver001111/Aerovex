@@ -3,6 +3,7 @@ package com.example.ui.components
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -36,13 +37,13 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -60,7 +61,10 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,7 +74,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -191,7 +194,7 @@ fun AgriHawkTopBar(
                         modifier = Modifier.testTag("header_help_button"),
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.HelpOutline,
+                            imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
                             contentDescription = s.cdOpenHelp,
                             tint = Slate600,
                             modifier = Modifier.size(22.dp),
@@ -398,35 +401,67 @@ fun AgriHawkNavigationRail(
 }
 
 /**
- * Stacked mobile toast container positioned cleanly below the top safe area.
- * Supports info, success, warn, and error variants with manual dismiss.
+ * Stacked mobile toast container positioned cleanly below the top header bar.
+ * Supports info, success, warn, and error variants with animated enter/exit and manual dismiss.
  */
+private data class ToastDisplayItem(
+    val toast: ToastMessage,
+    val visibility: MutableTransitionState<Boolean>,
+)
+
 @Composable
 fun StackedToastHost(
     toasts: List<ToastMessage>,
     onDismiss: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val displayed = remember { mutableStateListOf<ToastDisplayItem>() }
+
+    LaunchedEffect(toasts) {
+        val activeIds = toasts.mapTo(HashSet()) { it.id }
+        toasts.forEach { toast ->
+            if (displayed.none { it.toast.id == toast.id }) {
+                displayed.add(
+                    ToastDisplayItem(
+                        toast = toast,
+                        visibility = MutableTransitionState(false).apply { targetState = true },
+                    ),
+                )
+            }
+        }
+        displayed.forEach { item ->
+            if (item.toast.id !in activeIds) {
+                item.visibility.targetState = false
+            }
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(top = 64.dp, start = 16.dp, end = 16.dp),
+            .padding(top = 12.dp, start = 16.dp, end = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        toasts.forEach { toast ->
-            AnimatedVisibility(
-                visible = true,
-                enter = slideInVertically(
-                    initialOffsetY = { -it / 2 },
-                    animationSpec = spring(dampingRatio = 0.8f, stiffness = 420f),
-                ) + fadeIn(animationSpec = tween(180)),
-                exit = slideOutVertically(
-                    targetOffsetY = { -it / 2 },
-                    animationSpec = tween(160),
-                ) + fadeOut(animationSpec = tween(140)),
-            ) {
-                ToastBanner(toast = toast, onDismiss = { onDismiss(toast.id) })
+        displayed.forEach { item ->
+            key(item.toast.id) {
+                LaunchedEffect(item.visibility.currentState, item.visibility.targetState) {
+                    if (!item.visibility.currentState && !item.visibility.targetState) {
+                        displayed.removeAll { it.toast.id == item.toast.id }
+                    }
+                }
+                AnimatedVisibility(
+                    visibleState = item.visibility,
+                    enter = slideInVertically(
+                        initialOffsetY = { -it / 2 },
+                        animationSpec = spring(dampingRatio = 0.8f, stiffness = 420f),
+                    ) + fadeIn(animationSpec = tween(180)),
+                    exit = slideOutVertically(
+                        targetOffsetY = { -it / 2 },
+                        animationSpec = tween(160),
+                    ) + fadeOut(animationSpec = tween(140)),
+                ) {
+                    ToastBanner(toast = item.toast, onDismiss = { onDismiss(item.toast.id) })
+                }
             }
         }
     }
@@ -510,8 +545,8 @@ fun StatusPill(
     text: String,
     containerColor: Color,
     contentColor: Color,
-    borderColor: Color = Color.Transparent,
     modifier: Modifier = Modifier,
+    borderColor: Color = Color.Transparent,
 ) {
     Surface(
         shape = RoundedCornerShape(50),

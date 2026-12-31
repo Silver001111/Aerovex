@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -91,7 +92,7 @@ fun CalendarBottomSheet(
     val s = LocalAgriHawkStrings.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val monthData = remember(monthOffset, s.language) { TimeUtils.buildCalendarMonth(monthOffset, s) }
-    val isTimeValid = draftTimeHm.isEmpty() || TimeUtils.isValidTimeHm(draftTimeHm)
+    val showTimeError = !TimeUtils.isPartialOrValidTimeHm(draftTimeHm)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -251,10 +252,10 @@ fun CalendarBottomSheet(
                                         cell.isToday -> Emerald700
                                         else -> Slate900
                                     }
-                                    val border = if (cell.isToday && !isSelected) {
-                                        BorderStroke(1.dp, Emerald200)
+                                    val borderModifier = if (cell.isToday && !isSelected) {
+                                        Modifier.border(1.dp, Emerald200, CircleShape)
                                     } else {
-                                        null
+                                        Modifier
                                     }
 
                                     Box(
@@ -264,18 +265,11 @@ fun CalendarBottomSheet(
                                             .padding(2.dp)
                                             .clip(CircleShape)
                                             .background(bg)
+                                            .then(borderModifier)
                                             .clickable { onDateTapped(cell.dateIso, cell.isSelectable) }
                                             .testTag("cal_day_${cell.dateIso}"),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        if (border != null) {
-                                            Surface(
-                                                shape = CircleShape,
-                                                color = Color.Transparent,
-                                                border = border,
-                                                modifier = Modifier.size(38.dp),
-                                            ) {}
-                                        }
                                         Text(
                                             text = cell.dayNumber.toString(),
                                             style = MaterialTheme.typography.labelLarge.tabular().copy(
@@ -304,7 +298,7 @@ fun CalendarBottomSheet(
                 value = draftTimeHm,
                 onValueChange = onTimeInputChange,
                 singleLine = true,
-                isError = !isTimeValid && draftTimeHm.length >= 4,
+                isError = showTimeError,
                 placeholder = { Text("06:30", style = MaterialTheme.typography.titleMedium.tabular()) },
                 leadingIcon = {
                     Icon(
@@ -323,7 +317,7 @@ fun CalendarBottomSheet(
                 },
                 supportingText = {
                     Text(
-                        text = if (!isTimeValid && draftTimeHm.length >= 4) {
+                        text = if (showTimeError) {
                             s.timeErrorHelper
                         } else {
                             s.timeNormalHelper

@@ -168,6 +168,14 @@ private fun AgriHawkAppContent(
                             }
                         }
                     }
+
+                    StackedToastHost(
+                        toasts = state.toasts,
+                        onDismiss = viewModel::dismissToast,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .widthIn(max = 600.dp),
+                    )
                 }
 
                 if (!useNavigationRail) {
@@ -179,14 +187,6 @@ private fun AgriHawkAppContent(
                 }
             }
         }
-
-        StackedToastHost(
-            toasts = state.toasts,
-            onDismiss = viewModel::dismissToast,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .widthIn(max = 600.dp),
-        )
 
         if (state.isCalendarSheetOpen) {
             CalendarBottomSheet(
