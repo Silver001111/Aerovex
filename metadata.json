@@ -1,0 +1,6 @@
+{
+  "name": "AgriHawk",
+  "description": "Autonomous agricultural drone field-monitoring companion for Ahmedabad, Gujarat (IST).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
