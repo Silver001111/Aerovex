@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
 
 /**
  * Local SharedPreferences + JSON persistence mirroring localStorage behavior
@@ -19,11 +20,25 @@ class AgriHawkStorage(context: Context) {
         prefs.edit { putString(KEY_LANGUAGE, language.code) }
     }
 
+    private fun parseStrictJsonObject(raw: String): JSONObject {
+        val tokener = JSONTokener(raw)
+        val value = tokener.nextValue() as? JSONObject ?: error("Expected JSON object")
+        require(tokener.nextClean() == '\u0000') { "Unexpected trailing JSON content" }
+        return value
+    }
+
+    private fun parseStrictJsonArray(raw: String): JSONArray {
+        val tokener = JSONTokener(raw)
+        val value = tokener.nextValue() as? JSONArray ?: error("Expected JSON array")
+        require(tokener.nextClean() == '\u0000') { "Unexpected trailing JSON content" }
+        return value
+    }
+
     fun loadFlightWindow(): FlightWindow {
         val raw = prefs.getString(KEY_FLIGHT_WINDOW, null)
         if (!raw.isNullOrBlank()) {
             runCatching {
-                val obj = JSONObject(raw)
+                val obj = parseStrictJsonObject(raw)
                 val dateIso = obj.getString("dateIso")
                 val timeHm = obj.getString("timeHm")
                 val updatedAt = obj.optLong("updatedAtMillis", System.currentTimeMillis())
@@ -49,7 +64,7 @@ class AgriHawkStorage(context: Context) {
         val raw = prefs.getString(KEY_CHECKLIST, null)
         if (!raw.isNullOrBlank()) {
             val parsed = runCatching {
-                val arr = JSONArray(raw)
+                val arr = parseStrictJsonArray(raw)
                 buildList {
                     for (i in 0 until arr.length()) {
                         val o = arr.getJSONObject(i)
@@ -99,7 +114,7 @@ class AgriHawkStorage(context: Context) {
         val raw = prefs.getString(KEY_SCAN_LOGS, null)
         if (!raw.isNullOrBlank()) {
             val parsed = runCatching {
-                val arr = JSONArray(raw)
+                val arr = parseStrictJsonArray(raw)
                 buildList {
                     for (i in 0 until arr.length()) {
                         val o = arr.getJSONObject(i)

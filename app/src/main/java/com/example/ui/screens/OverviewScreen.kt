@@ -238,7 +238,7 @@ private fun DroneStatusBentoCard(
         Box(modifier = Modifier.fillMaxWidth()) {
             // Subtle top-down aerial crop field texture
             Image(
-                painter = painterResource(R.drawable.img_field_hero_1798703492889),
+                painter = painterResource(R.drawable.img_field_hero),
                 contentDescription = s.cdFieldHero,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize(),
